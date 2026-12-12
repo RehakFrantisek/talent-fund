@@ -12,14 +12,16 @@ import {
   UnauthorizedException,
   ForbiddenException,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import { randomUUID } from 'crypto';
 import { mkdirSync, writeFileSync } from 'fs';
-import { extname, join } from 'path';
+import { join } from 'path';
 import { UserRole } from '@prisma/client';
 import { CampaignsService } from './campaigns.service';
-import { CampaignQueryDto, CreateCampaignDto, UpdateCampaignDto } from './dto/campaign.dto';
+import { CampaignQueryDto, CreateCampaignDto, UpdateCampaignDto, UploadImageDto, campaignValidation } from './dto/campaign.dto';
 import { AuthService } from '../auth/auth.service';
-
-const allowedExtensions = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg']);
+import { detectImageType } from '../common/image-type';
+import { uploadDir } from '../common/upload-dir';
 
 @Controller('campaigns')
 export class CampaignsController {
@@ -44,26 +46,34 @@ export class CampaignsController {
   async findOne(@Param('id') id: string, @Headers('authorization') authorization?: string) {
     const requester = await this.authService.getUserFromAuthHeader(authorization);
     const campaign = await this.campaignsService.findOne(id, requester);
-    if (!campaign) throw new NotFoundException('Campaign not found');
+    if (!campaign) throw new NotFoundException('Projekt nebyl nalezen.');
     return campaign;
   }
 
+  /**
+   * Accepts a base64 encoded image (JSON body). The file type is detected from its content
+   * (magic bytes); the client-provided file name/extension is ignored. SVG is not accepted.
+   */
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Post('upload-image')
-  async uploadImage(@Body() body: { fileName?: string; data?: string }, @Headers('authorization') authorization?: string) {
+  async uploadImage(@Body() body: UploadImageDto, @Headers('authorization') authorization?: string) {
     const requester = await this.authService.getUserFromAuthHeader(authorization);
     if (!requester) throw new UnauthorizedException('Pro upload se přihlaste.');
 
     if (!body.fileName || !body.data) throw new BadRequestException('Soubor je povinný.');
-    const extension = extname(body.fileName).toLowerCase();
-    if (!allowedExtensions.has(extension)) throw new BadRequestException('Podporovány jsou pouze obrázky (JPG, PNG, WEBP, GIF, SVG).');
+    const base64 = body.data.replace(/\s/g, '');
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) throw new BadRequestException('Soubor není platně zakódovaný (base64).');
 
-    const buffer = Buffer.from(body.data, 'base64');
-    if (buffer.byteLength > 5 * 1024 * 1024) throw new BadRequestException('Soubor je příliš velký (max 5 MB).');
+    const buffer = Buffer.from(base64, 'base64');
+    if (buffer.byteLength > campaignValidation.image.maxFileSizeBytes) throw new BadRequestException('Soubor je příliš velký (max 5 MB).');
 
-    const fileName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`;
-    const uploadDir = join(process.cwd(), 'uploads');
-    mkdirSync(uploadDir, { recursive: true });
-    writeFileSync(join(uploadDir, fileName), buffer);
+    const type = detectImageType(buffer);
+    if (!type) throw new BadRequestException('Podporovány jsou pouze obrázky JPG, PNG, WEBP a GIF.');
+
+    const fileName = `${randomUUID()}.${type.extension}`;
+    const dir = uploadDir();
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, fileName), buffer, { flag: 'wx' });
     return { url: `/uploads/${fileName}` };
   }
 
@@ -81,7 +91,7 @@ export class CampaignsController {
     if (body.status && requester.role !== UserRole.ADMIN) throw new ForbiddenException('Status může měnit pouze admin.');
 
     const campaign = await this.campaignsService.update(id, body, requester);
-    if (!campaign) throw new NotFoundException('Campaign not found');
+    if (!campaign) throw new NotFoundException('Projekt nebyl nalezen.');
     return campaign;
   }
 
@@ -91,7 +101,7 @@ export class CampaignsController {
     if (!requester) throw new UnauthorizedException('Pro odeslání projektu se přihlaste.');
 
     const campaign = await this.campaignsService.submit(id, requester);
-    if (!campaign) throw new NotFoundException('Campaign not found');
+    if (!campaign) throw new NotFoundException('Projekt nebyl nalezen.');
     return campaign;
   }
 }
