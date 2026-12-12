@@ -1,6 +1,6 @@
 # Bezpečnostní a kvalitativní opravy – changelog
 
-Repozitář: `/home/user/talent-fund`, větev `claude/friendly-maxwell-f5muoc` (jen lokální commity, **nic není pushnuto**).
+Repozitář `talent-fund`, větev `claude/friendly-maxwell-f5muoc` (pushnuto na GitHub, nemergnuto do `main`).
 Základ: snapshot `1f3ff15` (audit `docs/strategie/podklady/C-audit-kodu.md`, sekce 3 a 5).
 Složky `docs/` se opravy netýkají. Commitnuté `backend/prisma/dev.db`, `backend/prisma/prisma/dev.db` a `backend/uploads/*` zůstaly **beze změny a dál trackované** (ověřeno přes sha256).
 
