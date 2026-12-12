@@ -17,7 +17,7 @@
 
 | Cíl z diplomky | Stav v prototypu | Hodnocení |
 |---|---|---|
-| Odstranit **finanční bariéru** talentů | Kampaň + simulovaná peněženka | ⚠️ Peníze jsou fiktivní a cílový tok peněz je v rozporu s regulací (doc 05) |
+| Odstranit **finanční bariéru** talentů | Kampaň + simulovaná peněženka (dočasná náhrada brány pro DP) | ⚠️ Cílový model „přímo z účtu na účet + ověření přes API“ je v pořádku, musí se ale vyřešit čtení účtů (doc 05 §2a) |
 | Odstranit **organizační bariéru** (nevědí jak na to) | Formulář kampaně, moderace | ⚠️ Chybí průvodce kampaní, šablony rozpočtu a podpora od klubu nebo svazu |
 | Odstranit **informační bariéru** (nevědí o příležitostech) | Nic | ❌ Platforma neagreguje příležitosti (stipendia, granty, programy). Velká nevyužitá hodnota. |
 | **Bariéra identifikace** (nikdo talent neověří) | Příznak `identityVerified` bez logiky | ❌ Chybí ověření talentu institucí. To je klíčový diferenciátor. |

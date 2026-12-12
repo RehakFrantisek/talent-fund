@@ -5,10 +5,10 @@
 
 ## TL;DR
 
-1. **Platforma postavená na provizi z darů talentům se v ČR neuživí.** Donio (vlastní ho Nadace Livesport) bere u dobročinných sbírek 0 %. Při realistickém objemu darů 3–10 mil. Kč v prvním roce by 5% provize dala 150–500 tis. Kč. To nezaplatí ani jednoho vývojáře.
+1. **Platforma postavená jen na provizi z darů talentům vydělá málo.** Donio (vlastní ho Nadace Livesport) bere u dobročinných sbírek 0 %. **Odhad: talentům se přes platformu v 1. roce vybere 3–10 mil. Kč** (to je objem darů, ne náklady). 5% provize z toho = **150–500 tis. Kč příjmu platformy za rok**. Na provoz bez mezd to stačí (náklady roku 1 jsou cca 100–300 tis. Kč, viz §4.3), na výplaty ne.
 2. **Peníze jsou u firem a institucí, ne u dárců.** Firmy v ČR darují ročně kolem 6,7 mld. Kč a sport mezi jejich nejčastější účely patří. Prodávat se tedy bude **„talentový program na klíč“ pro firmy (CSR)** a **white-label pro svazy a kraje**. Dárci (B2C) jsou kanál, kterým se tyto programy plní, ne hlavní zdroj příjmu.
-3. **Struktura: nadační fond + s.r.o.** Fond přijímá dary (dárce si je díky tomu může odečíst z daní), pořádá veřejnou sbírku a vyplácí účelové příspěvky. S.r.o. vlastní technologii, prodává B2B a od fondu inkasuje tržní licenční poplatek. Čistá neziskovka bez s.r.o. je jednodušší, ale nedá se do ní investovat ani rozdělit podíl mezi tebe a kolegu.
-4. **Ziskovost:** v letech 1–2 je projekt ztrátový nebo na nule, pokud ho děláte při zaměstnání. Na **2 vývojáře na plný úvazek** vychází strop zhruba v roce 3, a to jen v optimistické variantě (tržby kolem 5–6,5 mil. Kč). Pomůže granty, inkubátor a hlavně **zaplacený pilot od firmy nebo svazu ještě před velkým vývojem**.
+3. **Struktura po etapách:** na začátku **jen s.r.o.** (vy dva jako společníci) a peníze jdou **přímo z účtu dárce na účet příjemce** (rodič, dítě nebo klub). Platforma peníze nedrží a vydělává na dobrovolném tipu a B2B. **Nadační fond až později**, pokud bude potřeba odečitatelný dar i u talentů bez klubu, nebo pokud ho budou chtít firmy. Detail v §3 a §3a.
+4. **Ziskovost:** protože oba pracujete zadarmo za podíl, jsou náklady nízké a projekt může být **na nule už v roce 1**. Zisk, ze kterého by šly výplaty, ale vzniká až s B2B (rok 2–3). Na **2 vývojáře na plný úvazek** vychází strop zhruba v roce 3, a to jen v optimistické variantě (tržby kolem 5–6,5 mil. Kč). Pomůže granty, inkubátor a hlavně **zaplacený pilot od firmy nebo svazu ještě před velkým vývojem**.
 5. Kontrolní bod: **dokud nemáte alespoň jednoho platícího B2B zákazníka nebo podepsaný pilot, nedávejte do toho plné úvazky.**
 
 ---
@@ -75,6 +75,28 @@ Důležité:
 - **Licenční smlouva:** fond platí s.r.o. např. fixní poplatek + 3–5 % z objemu zpracovaných darů. To je zároveň „provize“, ale **z pohledu dárce transparentní a vykázaná** ve výroční zprávě fondu. Případně fond neplatí nic a s.r.o. se živí jen B2B a tipy. To je čistší pro PR.
 - **Ochranná známka** „Talent Fund“ (ÚPV, případně EUIPO): ověřit kolize. Název je obecný a podobné značky existují (např. investiční fondy), proto zvážit i jiné, distinktivnější jméno.
 
+## 3a. Jak konkrétně tečou peníze (model „přímo na účet“, bez fondu)
+
+| Tok | Odkud → kam | Čí je to příjem | Poznámka |
+|---|---|---|---|
+| Dar na kampaň | Dárce → účet příjemce (rodič / dítě / klub), QR platba s VS | Příjemce | Platforma jen čte a zobrazuje „vybráno“. Neúčtuje to, nedaní to, nedrží to. |
+| Dobrovolný tip | Dárce → účet **s.r.o.** (zvlášť, QR nebo karta přes bránu) | **s.r.o.** (tržba) | Např. „přidejte 50 Kč na provoz“. Jediný příjem s.r.o. z B2C. |
+| B2B program | Firma → **s.r.o.** (faktura) | **s.r.o.** | Software, reporting, správa programu |
+| Matching firmy | Firma → přímo příjemci (klubu/rodiči), podle pravidel programu | Příjemce | Firma si odečte jen dar PO (klub). s.r.o. jen eviduje a reportuje. |
+| White-label licence | Svaz/kraj → **s.r.o.** | **s.r.o.** | |
+| Náklady | s.r.o. → hosting, účetní, advokát, brána (jen u tipů) | | |
+| Zisk | s.r.o. → vám dvěma | | Podíl na zisku (dividenda) podle podílů, nebo později mzdy |
+
+**Příklad 1 dar:** dárce pošle 1 000 Kč na účet rodiče plavce + 50 Kč tip na účet s.r.o. Plavci přijde celých 1 000 Kč (QR platba je bez poplatků) a s.r.o. má tržbu 50 Kč.
+
+**Varianta s provizí místo tipu:** při přímém modelu ji nelze strhnout z daru (peníze jdou mimo vás). Šlo by to jen fakturou příjemci po kampani (nevymahatelné a nepopulární) nebo přes platební bránu se split platbou. **Proto tip.**
+
+### Práce zadarmo za podíl – co si ošetřit
+- **Zakladatelská (společnická) dohoda hned teď**, i před založením s.r.o.: podíly (např. 50/50), **vesting** (podíl se „odpracovává“ např. 4 roky, cliff 1 rok, takže když jeden po půl roce odejde, nedrží polovinu firmy), rozhodování, co když se neshodnete, zákaz konkurence, a hlavně **převod autorských práv ke kódu na s.r.o.** (kód teď patří vám jako jednotlivcům).
+- **Kdy založit s.r.o.:** nejpozději před prvním příjmem (tip, B2B) a před veřejným spuštěním (podmínky musí mít provozovatele). Náklady: založení cca 5–15 tis. Kč, účetní 2–5 tis. Kč měsíčně.
+- **Evidence vložené práce** (hodiny, funkce) se hodí pro případného investora i pro férové řešení při odchodu.
+- Výplata: dokud není zisk, nic. Pak buď **podíl na zisku** (15 % srážková daň, bez odvodů), nebo **mzda/DPP** (náklad firmy). Na začátku je jednodušší podíl na zisku.
+
 ## 4. Finanční model (3 roky, CZK) [ODHAD]
 
 ### 4.1 Předpoklady
@@ -97,11 +119,11 @@ Důležité:
 
 | Režim | Roční náklady | Komentář |
 |---|---|---|
-| **A) Při zaměstnání** (vy dva večery a víkendy, bez mezd) | 0,3–0,6 mil. Kč | Hosting 3–10 tis./měs., účetnictví 2 × 3–5 tis./měs., advokát jednorázově 50–150 tis., platební brána, doména, pojištění odpovědnosti, marketing 50–100 tis. |
+| **A) Oba zadarmo za podíl** (bez mezd) – **váš aktuální plán** | **0,1–0,3 mil. Kč** (jen s.r.o., bez fondu) | Hosting 0–3 tis./měs. (free tiery), účetní 2–5 tis./měs., advokát jednorázově 30–80 tis. (posudek k tokům peněz a podmínkám), založení s.r.o. 5–15 tis., doména, případně agregátor bankovních dat, marketing 20–50 tis. S fondem navíc cca +50–100 tis./rok. |
 | **B) Jeden na plný úvazek, druhý částečně** | 1,8–2,5 mil. Kč | Realistické od roku 2, pokud bude pilot úspěšný |
 | **C) Oba na plný úvazek + part-time fundraiser** | 3,5–4,5 mil. Kč | Udržitelné jen v horní části scénáře roku 3 |
 
-**Závěr:** v režimu A je projekt v roce 1 zhruba na nule až mírně ve ztrátě (pokryje ho grant nebo malý pilot). Do režimu B přejít **až po podpisu 2–3 B2B smluv**. Režim C dává smysl až při expanzi (SK, white-label do zahraničí) nebo s investorem či strategickým partnerem.
+**Závěr:** v režimu A (oba zadarmo) stačí na pokrytí nákladů v roce 1 tipy (3 % z 3–10 mil. = 90–300 tis.) a 1 malý B2B pilot. Projekt tedy **nemusí být prodělečný**, jen zatím nikoho neuživí. Do režimu B přejít **až po podpisu 2–3 B2B smluv**. Režim C dává smysl až při expanzi (SK, white-label do zahraničí) nebo s investorem či strategickým partnerem.
 
 ### 4.4 Je to „prodělečné“?
 - **Jako čistý B2C dárcovský portál ano.** Je to stejný byznys jako Donio, a ten financuje mediální skupina.

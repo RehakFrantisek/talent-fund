@@ -4,7 +4,7 @@
 
 ## TL;DR
 
-- **Poptávka existuje, ale obsluhuje ji Donio.** Sbírky typu „15letý plavec reprezentant“ nebo „malá skladatelka“ na Doniu běžně jsou. Talent Fund tedy nezakládá nový trh. Specializuje trh existující.
+- **Donio je obecná dárcovská platforma pro soukromé dárce.** Talenti jsou na něm jen okrajově (pár sportovních spolků a jednotlivců, např. studentka Harvardu), nikdo se jim tam cíleně nevěnuje a není tam pro ně žádná funkce navíc. **To potvrzuje mezeru, ne hrozbu:** platforma postavená přímo pro talenty (profil, rozvoj v čase, ověření, rodič, klub, firmy) dnes v ČR není. Riziko není v tom, co Donio dělá teď, ale v tom, že by mohl reagovat, kdyby niku viděl růst.
 - **Konkurenční výhoda není „crowdfunding pro talenty“.** Kategorii talentů může přidat kdokoli během pár týdnů. Výhodou je **důvěra a institucionální napojení**: ověření talentu svazem, klubem nebo školou, bezpečný proces pro nezletilé, odečitatelný dar přes fond, účelové čerpání a reporting pro firmy. Tohle se kopíruje měsíce a hlavně to stojí na **vztazích se svazy a kraji**, které jdou zamknout exkluzivními partnerstvími.
 - **Neplatit za vlastní marketing, ale získat partnera s dosahem.** B2B2C: svaz, kraj nebo firma přivede talenty i dárce. Vlastní promo jen jako podpora (PR příběhy, ambasadoři).
 - **Začít v ČR, rychle přidat SK. Do světa jít až s white-label B2B**, ne s B2C portálem.
