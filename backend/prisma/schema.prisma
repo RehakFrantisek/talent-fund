@@ -51,10 +51,14 @@ model User {
 model UserSession {
   id        String   @id @default(uuid())
   userId    String
+  /// SHA-256 hash of the bearer token (the raw token is never stored).
   token     String   @unique
   createdAt DateTime @default(now())
+  expiresAt DateTime
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Campaign {
@@ -74,6 +78,9 @@ model Campaign {
   updatedAt     DateTime        @updatedAt
   images        CampaignImage[]
   rewards       CampaignReward[]
+
+  @@index([ownerId])
+  @@index([status, createdAt])
 }
 
 model CampaignImage {
