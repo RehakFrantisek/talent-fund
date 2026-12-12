@@ -42,3 +42,15 @@ jspm_packages
 .env.local
 .env.development
 .env.production
+# Build output
+dist/
+*.tsbuildinfo
+
+# Local databases and uploaded files (already-tracked copies stay tracked)
+*.db
+*.db-journal
+backend/uploads/
+
+# Env files
+.env.*
+!.env.example
