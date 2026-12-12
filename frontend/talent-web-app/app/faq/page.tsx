@@ -1,11 +1,11 @@
 import Accordion from "@/src/components/Accordion";
 
 const faqItems = [
-  { title: "Jak mohu podpořit projekt?", content: "Stačí si vybrat projekt a kliknout na tlačítko Podpořit. Poté zvolíte částku a potvrdíte podporu." },
-  { title: "Je podpora bezpečná?", content: "Ano, všechny platby jsou zabezpečené a projekty procházejí základní kontrolou před zveřejněním." },
+  { title: "Jak mohu podpořit projekt?", content: "Online platby zatím nejsou spuštěné. Jakmile budou dostupné, vyberete projekt, zvolíte částku a podporu potvrdíte." },
+  { title: "Jsou projekty kontrolované?", content: "Ano, každý projekt před zveřejněním schvaluje administrátor. Po úpravě schváleného projektu prochází projekt kontrolou znovu." },
   { title: "Kdo může vytvořit projekt?", content: "Talentovaní mladí lidé s projektem, který chtějí rozvíjet – sportovci, hudebníci, vědci i tvůrci." },
   { title: "Co když projekt nedosáhne cílové částky?", content: "Podpora zůstává projektu a talent může finance využít na klíčové kroky uvedené v popisu kampaně." },
-  { title: "Mohu sledovat průběh projektu?", content: "Ano, na detailu projektu najdete aktuality, průběžně vybranou částku a informace od talentu." },
+  { title: "Mohu sledovat průběh projektu?", content: "Ano, na detailu projektu najdete popis, cílovou částku a informace o talentu." },
   { title: "Mohu projekt sdílet?", content: "Ano, každý projekt má vlastní veřejnou stránku, kterou můžete snadno sdílet na sociálních sítích." },
 ];
 

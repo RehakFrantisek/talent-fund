@@ -14,8 +14,15 @@ export interface AuthUser {
   achievements?: string | null;
 }
 
-export interface PublicProfile extends AuthUser {
+/** Public profiles never contain the login (username) or the role. */
+export interface PublicProfile extends Omit<AuthUser, "username" | "role"> {
   campaigns: ApiCampaign[];
+}
+
+export interface CampaignOwner {
+  id: string;
+  firstName: string;
+  lastName: string;
 }
 
 export interface Talent {
@@ -72,7 +79,7 @@ export interface ApiCampaign {
   imageUrls: string[];
   images: ApiCampaignImage[];
   rewards: ApiCampaignReward[];
-  ownerKey: string;
+  owner: CampaignOwner | null;
   ownerId?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -84,7 +91,6 @@ export interface CampaignFilters {
   q?: string;
   status?: CampaignStatus | "Vše";
   statuses?: CampaignStatus[];
-  ownerKey?: string;
   ownerId?: string;
   minGoal?: number;
   maxGoal?: number;
@@ -107,8 +113,6 @@ export interface CampaignPayload {
   coverImageUrl?: string | null;
   imageUrls?: string[];
   rewards?: CampaignRewardPayload[];
-  ownerKey?: string;
-  ownerId?: string;
 }
 
 

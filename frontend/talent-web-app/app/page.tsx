@@ -6,7 +6,7 @@ import Button from "@/src/components/Button";
 import ProjectCard from "@/src/components/ProjectCard";
 import Section from "@/src/components/Section";
 import TalentCard from "@/src/components/TalentCard";
-import { getCurrentUser, listCampaigns, listPublicProfiles } from "@/src/lib/api";
+import { formatOwnerName, getCurrentUser, listCampaigns, listPublicProfiles, toAbsoluteImageUrl } from "@/src/lib/api";
 import { ApiCampaign, AuthUser, PublicProfile } from "@/src/lib/types";
 
 const trustItems = [
@@ -15,20 +15,6 @@ const trustItems = [
   { icon: "🔎", title: "Transparentní projekty" },
 ];
 
-
-const fallbackTalents = [
-  { id: "ft1", firstName: "Filip", lastName: "Novotný", category: "Tenis", bio: "Talentovaný juniorský tenista hledající podporu na evropské turnaje.", profileImageUrl: "/placeholders/talent-1.svg" },
-  { id: "ft2", firstName: "Anna", lastName: "Kovářová", category: "Hudba", bio: "Mladá houslistka připravující se na studium na konzervatoři.", profileImageUrl: "/placeholders/talent-2.svg" },
-  { id: "ft3", firstName: "Jan", lastName: "Filip", category: "Robotika", bio: "Student robotiky pracující na vlastním výzkumném projektu.", profileImageUrl: "/placeholders/talent-3.svg" },
-  { id: "ft4", firstName: "Karolína", lastName: "Králová", category: "Atletika", bio: "Mladá běžkyně připravující se na reprezentační soustředění.", profileImageUrl: "/placeholders/talent-5.svg" },
-];
-
-const fallbackProjects = [
-  { id: "fp1", title: "Cesta na evropský tenisový turnaj", shortDesc: "Podpora účasti na turnajích a tréninkového kempu.", currentAmount: 68000, goalAmount: 110000, coverImageUrl: "/placeholders/project-1.svg" },
-  { id: "fp2", title: "Nákup profesionálních houslí", shortDesc: "Kvalitní nástroj pro studium na konzervatoři.", currentAmount: 82000, goalAmount: 120000, coverImageUrl: "/placeholders/project-2.svg" },
-  { id: "fp3", title: "Start robotického projektu", shortDesc: "Vývoj robotického prototypu pro středoškolskou soutěž.", currentAmount: 54000, goalAmount: 90000, coverImageUrl: "/placeholders/project-3.svg" },
-  { id: "fp4", title: "Podpora atletického soustředění", shortDesc: "Příprava na sezónu včetně tréninkového vybavení.", currentAmount: 47000, goalAmount: 80000, coverImageUrl: "/placeholders/project-4.svg" },
-];
 
 const steps = [
   { title: "Vytvořte projekt", text: "Popište svůj talent a stanovte cílovou částku." },
@@ -40,12 +26,21 @@ export default function Home() {
   const [profiles, setProfiles] = useState<PublicProfile[]>([]);
   const [projects, setProjects] = useState<ApiCampaign[]>([]);
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
-  const successfulProjects = projects.filter((project) => project.status === "COMPLETED" || project.currentAmount >= project.goalAmount).slice(0, 4);
+  // Only real data: completed campaigns or campaigns that actually reached their goal.
+  const successfulProjects = projects.filter((project) => project.status === "COMPLETED" || (project.status === "APPROVED" && project.currentAmount >= project.goalAmount)).slice(0, 4);
+  const featuredProjects = projects.filter((project) => project.status === "APPROVED").slice(0, 4);
 
   useEffect(() => {
-    listPublicProfiles().then((items) => setProfiles((items ?? []).slice(0, 6)));
-    listCampaigns({ sort: "Nejpopulárnější" }).then((items) => setProjects((items ?? []).slice(0, 4)));
+    listPublicProfiles().then((items) => {
+      if (!items) setLoadError(true);
+      setProfiles((items ?? []).slice(0, 6));
+    });
+    listCampaigns({ sort: "Nejpopulárnější" }).then((items) => {
+      if (!items) setLoadError(true);
+      setProjects(items ?? []);
+    });
     getCurrentUser().then(setUser);
   }, []);
 
@@ -86,9 +81,14 @@ export default function Home() {
         </div>
       </Section>
 
+      {loadError && (
+        <p className="container-app rounded-xl bg-amber-50 p-3 text-sm text-amber-700">Data se nepodařilo načíst. Backend není dostupný, zkuste to prosím později.</p>
+      )}
+
       <Section title="Doporučené talenty">
+        {!profiles.length && !loadError && <p className="text-sm text-zinc-500">Zatím zde nejsou žádné veřejné profily.</p>}
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {(profiles.length ? profiles : fallbackTalents as unknown as PublicProfile[]).map((profile) => (
+          {profiles.map((profile) => (
             <TalentCard
               key={profile.id}
               id={profile.id}
@@ -101,14 +101,15 @@ export default function Home() {
         </div>
       </Section>
 
+      {successfulProjects.length > 0 && (
       <Section title="Úspěšné projekty" subtitle="Inspirujte se projekty, kterým se podařilo dosáhnout cíle.">
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-          {(successfulProjects.length ? successfulProjects : (projects.length ? projects.filter((project) => project.currentAmount >= project.goalAmount) : fallbackProjects as unknown as ApiCampaign[])).slice(0, 4).map((project) => (
+          {successfulProjects.map((project) => (
             <article key={`success-${project.id}`} className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-zinc-200">
-              <Image src={project.coverImageUrl ?? "/placeholders/project-1.svg"} alt={project.title} width={540} height={320} className="h-44 w-full object-cover" unoptimized />
+              <Image src={toAbsoluteImageUrl(project.coverImageUrl)} alt={project.title} width={540} height={320} className="h-44 w-full object-cover" unoptimized />
               <div className="space-y-2 p-4">
                 <h3 className="text-base font-semibold">{project.title}</h3>
-                <p className="text-sm text-zinc-500">Talent: {project.ownerKey || "Mladý talent"}</p>
+                <p className="text-sm text-zinc-500">Talent: {formatOwnerName(project.owner)}</p>
                 <p className="text-sm font-semibold text-zinc-700">Vybráno: {project.currentAmount.toLocaleString("cs-CZ")} Kč</p>
                 <p className="text-sm text-zinc-600">{project.shortDesc}</p>
               </div>
@@ -116,10 +117,12 @@ export default function Home() {
           ))}
         </div>
       </Section>
+      )}
 
       <Section title="Doporučené projekty">
+        {!featuredProjects.length && !loadError && <p className="text-sm text-zinc-500">Zatím zde nejsou žádné schválené projekty.</p>}
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-          {(projects.length ? projects : fallbackProjects as unknown as ApiCampaign[]).map((project) => (
+          {featuredProjects.map((project) => (
             <ProjectCard
               key={project.id}
               id={project.id}

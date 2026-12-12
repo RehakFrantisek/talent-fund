@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import type { DragEventHandler } from "react";
-import { campaignValidation } from "@/src/lib/campaignValidation";
+import { campaignValidation, supportedImageAccept, supportedImageLabel } from "@/src/lib/campaignValidation";
 import { toAbsoluteImageUrl } from "@/src/lib/api";
 
 type Props = {
@@ -30,7 +30,7 @@ export default function ImageDropzone({ imageUrls, localPreviewUrls, error, onFi
       >
         <input
           type="file"
-          accept=".jpg,.jpeg,.png,.webp,.gif,.svg"
+          accept={supportedImageAccept}
           multiple
           className="hidden"
           onChange={(event) => {
@@ -40,7 +40,7 @@ export default function ImageDropzone({ imageUrls, localPreviewUrls, error, onFi
         />
         Přetáhněte obrázky sem nebo klikněte pro výběr ({imageUrls.length}/{maxCount})
       </label>
-      <p className="text-xs text-zinc-500">První obrázek je hlavní. Podporované formáty: JPG, PNG, WEBP, GIF, SVG. Max {maxCount} obrázků, 5 MB na soubor a 20 MB celkem.</p>
+      <p className="text-xs text-zinc-500">První obrázek je hlavní. Podporované formáty: {supportedImageLabel}. Max {maxCount} obrázků, 5 MB na soubor a 20 MB celkem.</p>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {imageUrls.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">

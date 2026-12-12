@@ -12,12 +12,17 @@ import { PublicProfile } from "@/src/lib/types";
 export default function TalentProfilePage() {
   const params = useParams<{ id: string }>();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
+  const [loading, setLoading] = useState(true);
   const galleryImages = useMemo(() => getProfileGallery(params.id), [params.id]);
 
   useEffect(() => {
-    getPublicProfile(params.id).then((item) => setProfile(item));
+    getPublicProfile(params.id).then((item) => {
+      setProfile(item);
+      setLoading(false);
+    });
   }, [params.id]);
 
+  if (loading) return <div className="container-app py-10 text-zinc-500">Načítání profilu…</div>;
   if (!profile) return <div className="container-app py-10">Profil nebyl nalezen.</div>;
 
   const totalRaised = profile.campaigns.reduce((sum, campaign) => sum + campaign.currentAmount, 0);
@@ -33,10 +38,9 @@ export default function TalentProfilePage() {
         </div>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2">
         <Card><p className="text-sm text-[#666]">Celkem vybráno</p><p className="text-2xl font-semibold">{totalRaised.toLocaleString("cs-CZ")} Kč</p></Card>
         <Card><p className="text-sm text-[#666]">Počet projektů</p><p className="text-2xl font-semibold">{profile.campaigns.length}</p></Card>
-        <Card><p className="text-sm text-[#666]">Počet podporovatelů</p><p className="text-2xl font-semibold">{Math.max(12, profile.campaigns.length * 14)}</p></Card>
       </div>
 
       <Card className="space-y-3">

@@ -5,12 +5,11 @@ import { useRouter } from "next/navigation";
 import Button from "@/src/components/Button";
 import Card from "@/src/components/Card";
 import ImageDropzone from "@/src/components/ImageDropzone";
-import { campaignValidation, validateCampaignPayload } from "@/src/lib/campaignValidation";
-import { createCampaign, getCurrentUser, uploadCampaignImage } from "@/src/lib/api";
+import { campaignValidation, isSupportedImageFile, supportedImageLabel, validateCampaignPayload } from "@/src/lib/campaignValidation";
+import { createCampaign, getCurrentUser, toAbsoluteImageUrl, uploadCampaignImage } from "@/src/lib/api";
 import { AuthUser, CampaignPayload, CampaignRewardPayload, Category } from "@/src/lib/types";
 
 const categories: Category[] = ["Sport", "Hudba", "Věda", "Umění", "Technologie"]
-const supportedExtensions = new Set(["jpg", "jpeg", "png", "webp", "gif", "svg"]);
 type RewardFormItem = CampaignRewardPayload & { formId: string };
 const createRewardFormItem = (): RewardFormItem => ({ formId: crypto.randomUUID(), title: "", description: "", amount: 500, imageUrl: null });
 
@@ -30,19 +29,19 @@ export default function NewProjectPage() {
 
   const onRewardImageSelected = async (index: number, file: File | null | undefined) => {
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setError("K odměně lze přidat pouze obrázek.");
+    if (!isSupportedImageFile(file)) {
+      setError(`K odměně lze přidat pouze obrázek (${supportedImageLabel}).`);
       return;
     }
 
-    const uploadedUrl = await uploadCampaignImage(file);
-    if (!uploadedUrl) {
-      setError("Obrázek odměny se nepodařilo nahrát.");
+    const uploaded = await uploadCampaignImage(file);
+    if (!uploaded.ok) {
+      setError(`Obrázek odměny se nepodařilo nahrát: ${uploaded.error}`);
       return;
     }
 
     setError("");
-    setRewards((prev) => prev.map((item, i) => i === index ? { ...item, imageUrl: uploadedUrl } : item));
+    setRewards((prev) => prev.map((item, i) => i === index ? { ...item, imageUrl: uploaded.data } : item));
   };
 
   useEffect(() => {
@@ -60,8 +59,7 @@ export default function NewProjectPage() {
     if (selected.reduce((sum, file) => sum + file.size, 0) > campaignValidation.image.maxTotalBytes) return setError("Celková velikost nově nahrávaných obrázků přesahuje 20 MB.");
 
     for (const file of selected) {
-      const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
-      if (!file.type.startsWith("image/") || !supportedExtensions.has(extension)) return setError("Nahrát lze pouze obrázky ve formátu JPG, PNG, WEBP, GIF nebo SVG.");
+      if (!isSupportedImageFile(file)) return setError(`Nahrát lze pouze obrázky ve formátu ${supportedImageLabel}.`);
       if (file.size > campaignValidation.image.maxFileSizeBytes) return setError("Každý obrázek může mít maximálně 5 MB.");
     }
 
@@ -69,9 +67,9 @@ export default function NewProjectPage() {
     const uploadedUrls: string[] = [];
     const previewUrls: string[] = [];
     for (const file of selected) {
-      const uploadedUrl = await uploadCampaignImage(file);
-      if (!uploadedUrl) return setError("Některé obrázky se nepodařilo nahrát.");
-      uploadedUrls.push(uploadedUrl);
+      const uploaded = await uploadCampaignImage(file);
+      if (!uploaded.ok) return setError(`Obrázek ${file.name} se nepodařilo nahrát: ${uploaded.error}`);
+      uploadedUrls.push(uploaded.data);
       previewUrls.push(URL.createObjectURL(file));
     }
     setImageUrls((prev) => [...prev, ...uploadedUrls]);
@@ -102,8 +100,8 @@ export default function NewProjectPage() {
     if (Object.keys(validationErrors).length > 0) return;
 
     const created = await createCampaign(payload);
-    if (!created) return setError("Projekt nebyl vytvořen (nejspíš nejste přihlášeni, nemáte oprávnění, nebo backend není dostupný).");
-    router.push(`/projekty/${created.id}`);
+    if (!created.ok) return setError(`Projekt nebyl vytvořen: ${created.error}`);
+    router.push(`/projekty/${created.data.id}`);
   };
 
   return (
@@ -115,7 +113,7 @@ export default function NewProjectPage() {
           {errors.title && <p className="text-sm text-red-600">{errors.title}</p>}
           <label className="block text-sm font-medium">Krátký popis <span className="text-red-600">*</span><textarea required minLength={campaignValidation.shortDesc.min} maxLength={campaignValidation.shortDesc.max} className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={shortDesc} onChange={(e) => setShortDesc(e.target.value)} /></label>
           {errors.shortDesc && <p className="text-sm text-red-600">{errors.shortDesc}</p>}
-          <label className="block text-sm font-medium">Podrobný popis <span className="text-red-600">*</span><textarea required rows={5} maxLength={campaignValidation.story.max} className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={story} onChange={(e) => setStory(e.target.value)} /></label>
+          <label className="block text-sm font-medium">Podrobný popis <span className="text-red-600">*</span><textarea required rows={5} minLength={campaignValidation.story.min} maxLength={campaignValidation.story.max} className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={story} onChange={(e) => setStory(e.target.value)} /></label>
           {errors.story && <p className="text-sm text-red-600">{errors.story}</p>}
           <div className="grid gap-4 md:grid-cols-2">
             <label className="block text-sm font-medium">Cílová částka <span className="text-red-600">*</span><input type="number" min={campaignValidation.goalAmount.min} max={campaignValidation.goalAmount.max} step={1000} required className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={goalAmount} onFocus={(e) => { if (e.target.value === "0") e.target.value = ""; }} onChange={(e) => setGoalAmount(Number(e.target.value))} /></label>
@@ -137,7 +135,7 @@ export default function NewProjectPage() {
                   </div>
                   <div className="grid gap-3 md:grid-cols-[1fr_160px]">
                     <label className="text-sm">Název odměny <span className="text-red-600">*</span><input className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={reward.title} onChange={(e) => setRewards((prev) => prev.map((item, i) => i === index ? { ...item, title: e.target.value } : item))} /></label>
-                    <label className="text-sm">Částka (Kč) <span className="text-red-600">*</span><input type="number" min={0} step={100} className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={reward.amount} onFocus={(e) => { if (e.target.value === "0") e.target.value = ""; }} onChange={(e) => setRewards((prev) => prev.map((item, i) => i === index ? { ...item, amount: Number(e.target.value) } : item))} /></label>
+                    <label className="text-sm">Částka (Kč) <span className="text-red-600">*</span><input type="number" min={campaignValidation.reward.amountMin} step={100} className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={reward.amount} onFocus={(e) => { if (e.target.value === "0") e.target.value = ""; }} onChange={(e) => setRewards((prev) => prev.map((item, i) => i === index ? { ...item, amount: Number(e.target.value) } : item))} /></label>
                   </div>
                   <label className="mt-2 block text-sm">Popis odměny <span className="text-red-600">*</span><textarea rows={2} className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={reward.description} onChange={(e) => setRewards((prev) => prev.map((item, i) => i === index ? { ...item, description: e.target.value } : item))} /></label>
                   <div className="mt-2 space-y-2">
@@ -156,7 +154,7 @@ export default function NewProjectPage() {
                     {reward.imageUrl && (
                       <div className="flex items-center gap-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={reward.imageUrl} alt={`Obrázek odměny ${reward.title || index + 1}`} className="h-16 w-16 rounded-lg border border-zinc-200 object-cover" />
+                        <img src={toAbsoluteImageUrl(reward.imageUrl)} alt={`Obrázek odměny ${reward.title || index + 1}`} className="h-16 w-16 rounded-lg border border-zinc-200 object-cover" />
                         <button
                           type="button"
                           className="text-xs text-red-600 hover:underline"
@@ -172,6 +170,7 @@ export default function NewProjectPage() {
             </div>
           </Card>
           <ImageDropzone imageUrls={imageUrls} localPreviewUrls={localPreviewUrls} error={errors.imageUrls ?? ""} onFilesSelected={onFilesSelected} onRemoveImage={(index) => { setImageUrls((prev) => prev.filter((_, i) => i !== index)); setLocalPreviewUrls((prev) => prev.filter((_, i) => i !== index)); }} />
+          {errors.rewards && <p className="text-sm text-red-600">{errors.rewards}</p>}
           {error && <p className="text-sm text-red-600">{error}</p>}
           <div className="flex gap-3"><Button type="submit" disabled={currentUser?.role === "ADMIN"}>Vytvořit projekt</Button><Button variant="secondary" href="/muj">Zrušit</Button></div>
         </form>

@@ -5,6 +5,7 @@ import Button from "@/src/components/Button";
 import Card from "@/src/components/Card";
 import Progress from "@/src/components/Progress";
 import { getCurrentUser, listCampaigns, updateMyProfile } from "@/src/lib/api";
+import { validateNewPassword } from "@/src/lib/authValidation";
 import { ApiCampaign, AuthUser } from "@/src/lib/types";
 
 export default function MujPage() {
@@ -36,7 +37,8 @@ export default function MujPage() {
   }, []);
 
   const current = campaigns[0];
-  const totalRaised = useMemo(() => campaigns.reduce((a, c) => a + c.currentAmount, 0), [campaigns]);
+  // Only publicly visible campaigns count towards the raised total.
+  const totalRaised = useMemo(() => campaigns.filter((c) => c.status === "APPROVED" || c.status === "COMPLETED").reduce((a, c) => a + c.currentAmount, 0), [campaigns]);
 
   if (!user) {
     return (
@@ -65,7 +67,7 @@ export default function MujPage() {
         <div className="grid gap-3 md:grid-cols-2">
           <label className="text-sm">Jméno<input className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={firstName} onChange={(e) => setFirstName(e.target.value)} /></label>
           <label className="text-sm">Příjmení<input className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={lastName} onChange={(e) => setLastName(e.target.value)} /></label>
-          <label className="text-sm">Datum narození<input type="date" className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} /></label>
+          <label className="text-sm">Datum narození<input type="date" max={new Date().toISOString().slice(0, 10)} className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} /></label>
           <label className="text-sm">Nové heslo<input type="password" className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
           <label className="text-sm">Znovu nové heslo<input type="password" className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} /></label>
         </div>
@@ -75,9 +77,11 @@ export default function MujPage() {
           disabled={Boolean(confirmPassword && password !== confirmPassword)}
           onClick={async () => {
             if (password !== confirmPassword) return setSaveMessage("Hesla se neshodují.");
-            const updated = await updateMyProfile({ firstName, lastName, birthDate: birthDate || undefined, password: password || undefined });
-            if (!updated) return setSaveMessage("Uložení se nepodařilo.");
-            setUser(updated);
+            const passwordError = password ? validateNewPassword(password) : null;
+            if (passwordError) return setSaveMessage(passwordError);
+            const result = await updateMyProfile({ firstName, lastName, birthDate: birthDate || undefined, password: password || undefined });
+            if (!result.ok) return setSaveMessage(result.error);
+            setUser(result.data);
             setPassword("");
             setConfirmPassword("");
             setSaveMessage("Profil byl uložen.");
@@ -103,7 +107,7 @@ export default function MujPage() {
               <h2 className="text-xl font-bold">Aktuální projekt</h2>
               <p className="mt-1">{current.title}</p>
               <p className="my-2 text-sm text-zinc-600">{current.currentAmount.toLocaleString("cs-CZ")} Kč z {current.goalAmount.toLocaleString("cs-CZ")} Kč</p>
-              <Progress value={(current.currentAmount / current.goalAmount) * 100} />
+              <Progress value={current.goalAmount > 0 ? (current.currentAmount / current.goalAmount) * 100 : 0} />
               <Button href={`/muj/projekty/${current.id}/edit`} className="mt-4">Spravovat projekt</Button>
             </Card>
           )}

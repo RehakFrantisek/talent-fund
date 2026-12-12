@@ -3,50 +3,25 @@
 import { useEffect, useMemo, useState } from "react";
 import FilterPanel from "@/src/components/FilterPanel";
 import ProjectCard from "@/src/components/ProjectCard";
-import { getCampaignGoalBounds, listCampaigns } from "@/src/lib/api";
+import { formatOwnerName, getCampaignGoalBounds, listCampaigns } from "@/src/lib/api";
 import { ApiCampaign, CampaignFilters } from "@/src/lib/types";
-
-const fallbackProjects: ApiCampaign[] = [
-  {
-    id: "p1",
-    title: "Nákup houslí pro studium na konzervatoři",
-    shortDesc: "Podpora nákupu profesionálních houslí pro studium na Pražské konzervatoři.",
-    story: "",
-    category: "Hudba",
-    goalAmount: 120000,
-    currentAmount: 82000,
-    status: "APPROVED",
-    coverImageUrl: "/placeholders/project-2.svg",
-    imageUrls: [],
-    images: [],
-    rewards: [],
-    ownerKey: "anna-kovarova",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-];
-
-
-function formatTalentName(ownerKey: string) {
-  const map: Record<string, string> = {
-    "anna-kovarova": "Anna Kovářová",
-    "filip-novotny": "Filip Novotný",
-    "jan-filip": "Jan Filip",
-    "karolina-kralova": "Karolína Králová",
-  };
-  return map[ownerKey] ?? ownerKey.replace(/[-_]/g, " ").split(" ").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
-}
 
 export default function ProjektyPage() {
   const [filters, setFilters] = useState<CampaignFilters>({ sort: "Nejpopulárnější", categories: [] });
   const [searchText, setSearchText] = useState("");
   const [projects, setProjects] = useState<ApiCampaign[]>([]);
   const [goalBounds, setGoalBounds] = useState({ minGoal: 0, maxGoal: 0 });
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     const nextFilters = { ...filters, q: searchText || undefined };
     getCampaignGoalBounds(nextFilters).then((bounds) => bounds && setGoalBounds(bounds));
-    listCampaigns(nextFilters).then((items) => setProjects(items ?? fallbackProjects));
+    listCampaigns(nextFilters).then((items) => {
+      setLoadError(!items);
+      setProjects(items ?? []);
+      setLoading(false);
+    });
   }, [filters, searchText]);
 
   const visibleProjects = useMemo(() => projects.filter((project) => {
@@ -76,14 +51,16 @@ export default function ProjektyPage() {
               id={project.id}
               imageUrl={project.coverImageUrl}
               title={project.title}
-              talentName={formatTalentName(project.ownerKey)}
+              talentName={formatOwnerName(project.owner)}
               description={project.shortDesc}
               raised={project.currentAmount}
               goal={project.goalAmount}
               rewards={project.rewards}
-              daysLeft={45}
             />
           ))}
+          {loading && <p className="text-sm text-zinc-500">Načítání projektů…</p>}
+          {!loading && loadError && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-700">Projekty se nepodařilo načíst. Backend není dostupný.</p>}
+          {!loading && !loadError && !visibleProjects.length && <p className="text-sm text-zinc-500">Pro zadané filtry jsme nenašli žádné projekty.</p>}
         </div>
       </div>
     </div>

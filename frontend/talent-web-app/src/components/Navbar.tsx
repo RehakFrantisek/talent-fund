@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Button from "@/src/components/Button";
-import { getCurrentUser, logoutUser } from "@/src/lib/api";
+import { getCurrentUser, logoutUser, toAbsoluteImageUrl } from "@/src/lib/api";
 import { getProfileImage } from "@/src/lib/profilePreferences";
 import { AuthUser } from "@/src/lib/types";
 
@@ -25,7 +25,8 @@ export default function Navbar() {
     const refreshAuth = () => {
       getCurrentUser().then((authUser) => {
         setUser(authUser);
-        setProfileImage(authUser?.profileImageUrl ?? (authUser ? getProfileImage(authUser.id) : null));
+        const image = authUser?.profileImageUrl ?? (authUser ? getProfileImage(authUser.id) : null);
+        setProfileImage(image ? toAbsoluteImageUrl(image) : null);
       });
     };
 
@@ -69,8 +70,8 @@ export default function Navbar() {
               </Link>
               <button
                 type="button"
-                onClick={() => {
-                  logoutUser();
+                onClick={async () => {
+                  await logoutUser();
                   setUser(null);
                   router.push("/");
                   router.refresh();

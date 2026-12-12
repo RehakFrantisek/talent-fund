@@ -6,11 +6,12 @@ import { useRouter } from "next/navigation";
 import Button from "@/src/components/Button";
 import Card from "@/src/components/Card";
 import ProjectCard from "@/src/components/ProjectCard";
-import { getCurrentUser, listCampaigns, toAbsoluteImageUrl, updateMyProfile } from "@/src/lib/api";
+import { getCurrentUser, listCampaigns, toAbsoluteImageUrl, updateMyProfile, uploadCampaignImage } from "@/src/lib/api";
+import { validateNewPassword } from "@/src/lib/authValidation";
+import { isSupportedImageFile, supportedImageAccept, supportedImageLabel } from "@/src/lib/campaignValidation";
 import { getProfileGallery, setProfileGallery } from "@/src/lib/profilePreferences";
 import { ApiCampaign, AuthUser } from "@/src/lib/types";
 
-const supportedExtensions = new Set(["jpg", "jpeg", "png", "webp", "gif", "svg"]);
 
 type DraftProfile = {
   firstName: string;
@@ -57,7 +58,8 @@ export default function ProfilePage() {
     });
   }, [router]);
 
-  const totalRaised = useMemo(() => campaigns.reduce((sum, campaign) => sum + campaign.currentAmount, 0), [campaigns]);
+  // Only publicly visible campaigns count towards the raised total.
+  const totalRaised = useMemo(() => campaigns.filter((campaign) => campaign.status === "APPROVED" || campaign.status === "COMPLETED").reduce((sum, campaign) => sum + campaign.currentAmount, 0), [campaigns]);
   if (!user || !draft) return <div className="container-app py-10">Načítání profilu…</div>;
 
   const displayedFirstName = isEditing ? draft.firstName : user.firstName;
@@ -68,15 +70,22 @@ export default function ProfilePage() {
   const displayedImage = isEditing ? draft.profileImage : (user.profileImageUrl ?? null);
   const displayedGallery = isEditing ? draft.galleryImages : getProfileGallery(user.id);
 
-  const onProfileImage = (event: ChangeEvent<HTMLInputElement>) => {
+  // The avatar is uploaded like campaign images; only its /uploads/... URL is stored in the profile.
+  const onProfileImage = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    if (fileInputRef.current) fileInputRef.current.value = "";
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      setDraft((prev) => prev ? { ...prev, profileImage: String(reader.result ?? "") } : prev);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-    };
-    reader.readAsDataURL(file);
+    if (!isSupportedImageFile(file)) {
+      setMessage(`Avatar musí být obrázek ${supportedImageLabel}.`);
+      return;
+    }
+    const result = await uploadCampaignImage(file);
+    if (!result.ok) {
+      setMessage(result.error);
+      return;
+    }
+    setMessage("");
+    setDraft((prev) => prev ? { ...prev, profileImage: result.data } : prev);
   };
 
   const onGalleryFiles = async (files: FileList | null) => {
@@ -84,9 +93,8 @@ export default function ProfilePage() {
     const selected = Array.from(files);
 
     for (const file of selected) {
-      const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
-      if (!file.type.startsWith("image/") || !supportedExtensions.has(extension)) {
-        setMessage("Do galerie lze přidat jen obrázky (JPG, PNG, WEBP, GIF, SVG).");
+      if (!isSupportedImageFile(file)) {
+        setMessage(`Do galerie lze přidat jen obrázky (${supportedImageLabel}).`);
         return;
       }
     }
@@ -126,8 +134,13 @@ export default function ProfilePage() {
       setMessage("Hesla se neshodují.");
       return;
     }
+    const passwordError = draft.password ? validateNewPassword(draft.password) : null;
+    if (passwordError) {
+      setMessage(passwordError);
+      return;
+    }
 
-    const updated = await updateMyProfile({
+    const result = await updateMyProfile({
       firstName: draft.firstName,
       lastName: draft.lastName,
       password: draft.password || undefined,
@@ -137,7 +150,8 @@ export default function ProfilePage() {
       achievements: draft.achievements,
     });
 
-    if (!updated) return setMessage("Profil se nepodařilo uložit.");
+    if (!result.ok) return setMessage(result.error);
+    const updated = result.data;
 
     const savedGallery = setProfileGallery(user.id, draft.galleryImages);
     if (!savedGallery) {
@@ -193,7 +207,7 @@ export default function ProfilePage() {
           )}
           {isEditing && (
             <>
-              <input ref={fileInputRef} type="file" accept="image/*" onChange={onProfileImage} className="hidden" />
+              <input ref={fileInputRef} type="file" accept={supportedImageAccept} onChange={(event) => void onProfileImage(event)} className="hidden" />
               <Button type="button" variant="secondary" onClick={() => fileInputRef.current?.click()}>Nahrát avatar</Button>
             </>
           )}
@@ -205,10 +219,9 @@ export default function ProfilePage() {
         </div>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2">
         <Card><p className="text-sm text-[#666]">Celkem vybráno</p><p className="text-2xl font-semibold">{totalRaised.toLocaleString("cs-CZ")} Kč</p></Card>
         <Card><p className="text-sm text-[#666]">Počet projektů</p><p className="text-2xl font-semibold">{campaigns.length}</p></Card>
-        <Card><p className="text-sm text-[#666]">Počet podporovatelů</p><p className="text-2xl font-semibold">{Math.max(8, campaigns.length * 10)}</p></Card>
       </div>
 
       <Card className="space-y-3">
@@ -235,7 +248,7 @@ export default function ProfilePage() {
         <h2 className="text-2xl font-semibold">Galerie</h2>
         {isEditing && (
           <>
-            <input ref={galleryInputRef} type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.svg" multiple className="hidden" onChange={(event) => void onGalleryFiles(event.target.files)} />
+            <input ref={galleryInputRef} type="file" accept={supportedImageAccept} multiple className="hidden" onChange={(event) => void onGalleryFiles(event.target.files)} />
             <label className="block cursor-pointer rounded-xl border-2 border-dashed border-zinc-300 p-4 text-center text-sm text-zinc-600 hover:border-[#F5A623] hover:bg-amber-50" onDrop={onDropGallery} onDragOver={(event) => event.preventDefault()} onClick={() => galleryInputRef.current?.click()}>
               Přetáhněte sem fotky ({displayedGallery.length}/12)
               <span className="mt-2 block text-xs text-zinc-500">nebo klikněte pro výběr souborů</span>

@@ -64,7 +64,7 @@ export default function AdminUsersPage() {
             <div className="flex justify-end">
               <Button
                 onClick={async () => {
-                  const updated = await updateUserByAdmin(user.id, {
+                  const result = await updateUserByAdmin(user.id, {
                     firstName: user.firstName,
                     lastName: user.lastName,
                     username: user.username,
@@ -74,11 +74,11 @@ export default function AdminUsersPage() {
                     achievements: user.achievements ?? "",
                     password: user.password || undefined,
                   });
-                  if (!updated) {
-                    setMessage(`Uživatel ${user.username}: nepodařilo se uložit.`);
+                  if (!result.ok) {
+                    setMessage(`Uživatel ${user.username}: nepodařilo se uložit – ${result.error}`);
                     return;
                   }
-                  setMessage(`Uživatel ${updated.username} byl uložen.`);
+                  setMessage(`Uživatel ${result.data.username} byl uložen.`);
                   await load();
                 }}
               >

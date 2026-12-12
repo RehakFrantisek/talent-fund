@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import Button from "@/src/components/Button";
 import Card from "@/src/components/Card";
 import Progress from "@/src/components/Progress";
-import { getCampaign, getCurrentUser, listDonations, toAbsoluteImageUrl } from "@/src/lib/api";
+import { formatOwnerName, getCampaign, getCurrentUser, toAbsoluteImageUrl } from "@/src/lib/api";
 import { ApiCampaign, AuthUser } from "@/src/lib/types";
 
 export default function ProjectDetailPage() {
@@ -14,16 +14,20 @@ export default function ProjectDetailPage() {
   const [campaign, setCampaign] = useState<ApiCampaign | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getCampaign(params.id).then((item) => setCampaign(item));
+    getCampaign(params.id).then((item) => {
+      setCampaign(item);
+      setLoading(false);
+    });
     getCurrentUser().then((authUser) => setUser(authUser));
   }, [params.id]);
 
+  if (loading) return <div className="container-app py-10 text-zinc-500">Načítání projektu…</div>;
   if (!campaign) return <div className="container-app py-10">Projekt nebyl nalezen.</div>;
 
-  const percentage = (campaign.currentAmount / campaign.goalAmount) * 100;
-  const donationItems = listDonations(campaign.id).filter((donation) => typeof donation.amount === "number" && donation.amount > 0);
+  const percentage = campaign.goalAmount > 0 ? (campaign.currentAmount / campaign.goalAmount) * 100 : 0;
 
   return (
     <div className="container-app space-y-8 py-10">
@@ -32,6 +36,7 @@ export default function ProjectDetailPage() {
         <div className="space-y-4">
           <p className="text-sm font-semibold uppercase tracking-wide text-[#666]">{campaign.category}</p>
           <h1 className="text-3xl font-black">{campaign.title}</h1>
+          <p className="text-sm text-zinc-500">Talent: {formatOwnerName(campaign.owner)}</p>
           <p className="text-[#666]">{campaign.shortDesc}</p>
           <p className="text-sm font-semibold">{campaign.currentAmount.toLocaleString("cs-CZ")} Kč / {campaign.goalAmount.toLocaleString("cs-CZ")} Kč</p>
           <Progress value={percentage} />
@@ -52,7 +57,7 @@ export default function ProjectDetailPage() {
           </Card>
           <Card className="space-y-3">
             <h2 className="text-2xl font-semibold">Aktuality</h2>
-            <p className="text-[#666]">Projekt je aktivní a průběžně získává podporu komunity. Novinky budou přibývat podle vývoje kampaně.</p>
+            <p className="text-[#666]">Zatím zde nejsou žádné aktuality.</p>
           </Card>
 
           <Card className="space-y-3">
@@ -93,15 +98,7 @@ export default function ProjectDetailPage() {
           </Card>
           <Card className="space-y-3">
             <h2 className="text-2xl font-semibold">Podpora</h2>
-            <div className="space-y-3 text-sm">
-              {donationItems.map((donation) => (
-                <div key={donation.id} className="rounded-xl border border-zinc-200 p-3">
-                  <p className="font-semibold">{donation.donorName} · {donation.amount} Kč</p>
-                  {donation.message && <p className="text-[#666]">„{donation.message}“</p>}
-                </div>
-              ))}
-              {!donationItems.length && <p className="text-sm text-zinc-500">Zatím zde nejsou žádné veřejné příspěvky.</p>}
-            </div>
+            <p className="text-sm text-zinc-500">Zatím zde nejsou žádné veřejné příspěvky. Příspěvky budou dostupné po spuštění plateb.</p>
           </Card>
         </div>
       </div>

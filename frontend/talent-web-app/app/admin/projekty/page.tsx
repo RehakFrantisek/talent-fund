@@ -89,11 +89,14 @@ export default function AdminProjectsPage() {
         <Button
           onClick={async () => {
             const entries = Object.entries(pendingStatuses);
+            const failures: string[] = [];
             for (const [projectId, status] of entries) {
-              await updateCampaignStatus(projectId, status);
+              const result = await updateCampaignStatus(projectId, status);
+              if (!result.ok) failures.push(`${projects.find((project) => project.id === projectId)?.title ?? projectId}: ${result.error}`);
             }
-            setInfo(`Uloženo ${entries.length} změn.`);
+            setInfo(`Uloženo ${entries.length - failures.length} z ${entries.length} změn.`);
             await reload();
+            if (failures.length) setError(failures.join(" "));
           }}
           className={!hasChanges ? "opacity-60" : ""}
         >

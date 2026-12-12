@@ -74,11 +74,13 @@ export default function MujProjektyPage() {
                 {canSubmit && user && (
                   <Button
                     onClick={async () => {
-                      const updated = await submitCampaign(campaign.id);
-                      if (!updated) {
-                        setMessage("Žádost o schválení se nepodařilo odeslat.");
+                      const result = await submitCampaign(campaign.id);
+                      if (!result.ok) {
+                        setMessage("");
+                        setError(`Žádost o schválení se nepodařilo odeslat: ${result.error}`);
                         return;
                       }
+                      setError("");
                       setMessage("Projekt byl odeslán ke schválení.");
                       await reload(user.id);
                     }}

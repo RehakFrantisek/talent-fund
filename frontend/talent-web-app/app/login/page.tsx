@@ -16,7 +16,6 @@ export default function LoginPage() {
     <div className="container-app py-10">
       <Card className="mx-auto max-w-lg space-y-4">
         <h1 className="text-3xl font-black">Přihlášení</h1>
-        <p className="text-sm text-zinc-600">Test: admin/admin nebo user/user</p>
         <label className="block text-sm">Uživatelské jméno<input className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={username} onChange={(e) => setUsername(e.target.value)} /></label>
         <label className="block text-sm">Heslo<input type="password" className="mt-1 w-full rounded-lg border border-zinc-300 p-2" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
         {error && (
@@ -29,8 +28,8 @@ export default function LoginPage() {
           </div>
         )}
         <Button onClick={async () => {
-          const user = await loginUser({ username, password });
-          if (!user) return setError("Neplatné přihlášení.");
+          const result = await loginUser({ username, password });
+          if (!result.ok) return setError(result.error);
           router.push("/");
           router.refresh();
         }}>Přihlásit</Button>
