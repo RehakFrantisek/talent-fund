@@ -27,7 +27,7 @@ Podklady (surové výstupy analýz):
 **Pět hlavních zjištění:**
 1. **Kód na GitHubu je starší než diplomka** a měl 5 kritických bezpečnostních chyb (opraveno v této branchi). Finální verzi je potřeba pushnout a opravy do ní sloučit.
 2. **Právní body k vyřešení:** dar fyzické osobě (talentovi ani rodiči) **nejde odečíst z daní**, odpočet funguje jen u daru klubu, spolku nebo fondu (§ 15 ZDP). Čtení cizích bankovních účtů přes API může být licencovaná služba (AIS), řešením jsou transparentní účty nebo agregátor. Dál je potřeba jasně určit, kdo je obdarovaný (rodič, dítě, nebo klub). Peněženka z DP do produkce nepůjde (doc 05).
-3. **Konkurence je Donio** (0 % provize, vlastní ho Nadace Livesport) a talenty už hostí. Výhoda Talent Fundu musí stát na důvěře a institucích (ověření, bezpečnost dětí, odečitatelný dar, účelové čerpání, B2B), ne na samotném crowdfundingu.
+3. **Platforma přímo pro talenty v ČR chybí.** Donio (0 % provize, Nadace Livesport) je obecné, cílí na soukromé dárce a talentů tam je jen pár. Riziko je, že zareaguje, až niku uvidí růst. Výhodu proto stavět na tom, co se kopíruje pomalu: ověření talentu svazem nebo školou, bezpečnost dětí, partnerství se svazy a firmami.
 4. **Provize nebo tipy z darů pokryjí provoz, ne výplaty.** Při 3–10 mil. Kč vybraných v roce 1 dá tip nebo provize 3–5 % zhruba 90–500 tis. Kč, náklady bez mezd jsou 100–300 tis. Kč. Na zisk pro vás dva je potřeba B2B (firmy, svazy, kraje). Struktura: **s.r.o. hned**, s vestingem a převodem práv ke kódu; fond případně později (doc 03 §3a).
 5. **Go-to-market přes partnera** (menší svaz nebo kraj + 1–2 firmy s matching fondem), ne přes placenou reklamu. Začít v ČR, pak SK. Do zahraničí jen jako white-label.
 
