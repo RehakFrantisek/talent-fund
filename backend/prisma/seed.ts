@@ -71,7 +71,8 @@ async function seedAdmin() {
   const created = await prisma.user.create({
     data: {
       firstName: process.env.ADMIN_FIRST_NAME?.trim() || 'Admin',
-      lastName: process.env.ADMIN_LAST_NAME?.trim() || 'Account',
+      // Default last name = username, so it does not collide with the (firstName, lastName, birthDate) unique index.
+      lastName: process.env.ADMIN_LAST_NAME?.trim() || username,
       birthDate: new Date(Date.UTC(1990, 0, 1)),
       username,
       password: await bcrypt.hash(password, 12),
