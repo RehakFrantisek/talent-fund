@@ -18,7 +18,7 @@ export default function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
 
-  const passwordMismatch = confirmPassword && password !== confirmPassword;
+  const passwordMismatch = Boolean(confirmPassword) && password !== confirmPassword;
 
   return (
     <div className="container-app py-10">
